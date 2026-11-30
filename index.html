@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ماشین‌حساب سود وام</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: form panel beside a results column; stacks on phones. Bank-ledger feel: teal ink, warm paper. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --fg:#17201e; --muted:#5d6b67; --line:#dbe2df;
+  --accent:#0f6e64; --accent-soft:#e1f0ed; --interest:#b4552a; --interest-soft:#f8e9e1;
+  --font:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111816; --surface:#19221f; --fg:#e6eeeb; --muted:#9aaaa5; --line:#2b3733;
+  --accent:#4cc2b2; --accent-soft:#18332e; --interest:#ec9268; --interest-soft:#3a2419; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111816; --surface:#19221f; --fg:#e6eeeb; --muted:#9aaaa5; --line:#2b3733;
+  --accent:#4cc2b2; --accent-soft:#18332e; --interest:#ec9268; --interest-soft:#3a2419; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.7;direction:rtl;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+header h1{margin:0;font-size:1.7rem;font-weight:800;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+label{font-weight:600;font-size:.92rem;display:block;margin-bottom:6px}
+.hint{color:var(--muted);font-size:.8rem;margin-top:4px}
+input,select{width:100%;font:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.field-unit{position:relative}
+.field-unit span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none}
+.field-unit input{padding-left:58px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{font:inherit;font-size:.85rem;padding:8px 4px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:700}
+.method{display:grid;gap:6px}
+.method button{text-align:right;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);cursor:pointer}
+.method button small{display:block;color:var(--muted);font-size:.78rem}
+.method button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.results{display:flex;flex-direction:column;gap:20px;min-width:0}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:560px){.hero{grid-template-columns:1fr}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat .k{color:var(--muted);font-size:.85rem}
+.stat .v{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.4;word-break:break-word}
+.stat .u{font-size:.8rem;color:var(--muted);font-weight:500}
+.stat.int{background:var(--interest-soft);border-color:transparent}
+.stat.int .v{color:var(--interest)}
+.stat.inst{background:var(--accent-soft);border-color:transparent}
+.stat.inst .v{color:var(--accent)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:8px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px;vertical-align:middle}
+h2{margin:0;font-size:1.1rem;font-weight:700}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem;min-width:520px}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:.82rem}
+td.int{color:var(--interest);font-weight:700}
+tfoot td{font-weight:800;border-bottom:none;border-top:2px solid var(--fg)}
+.ybar{display:inline-block;height:6px;border-radius:3px;background:var(--interest);vertical-align:middle;margin-right:8px;opacity:.75}
+details summary{cursor:pointer;font-weight:700;padding:4px 0}
+.note{color:var(--muted);font-size:.82rem;line-height:1.8}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>ماشین‌حساب سود وام</h1>
+    <p>مبلغ، تعداد قسط، فاصله‌ی اقساط و نرخ سود را وارد کن؛ سود هر سال و کل سود خودکار حساب می‌شود.</p>
+  </header>
+
+  <div class="grid">
+    <form class="panel" id="f" autocomplete="off">
+      <div>
+        <label for="amount">مبلغ وام</label>
+        <div class="field-unit"><input id="amount" inputmode="numeric" value="500,000,000"><span>تومان</span></div>
+        <div class="hint" id="amountWords"></div>
+      </div>
+      <div>
+        <label for="count">تعداد اقساط</label>
+        <div class="field-unit"><input id="count" inputmode="numeric" value="36"><span>قسط</span></div>
+        <div class="hint" id="durationHint"></div>
+      </div>
+      <div>
+        <label>فاصله‌ی هر قسط</label>
+        <div class="seg" id="period">
+          <button type="button" data-m="1" aria-pressed="true">ماهانه</button>
+          <button type="button" data-m="2" aria-pressed="false">۲ ماهه</button>
+          <button type="button" data-m="3" aria-pressed="false">۳ ماهه</button>
+          <button type="button" data-m="6" aria-pressed="false">۶ ماهه</button>
+        </div>
+      </div>
+      <div>
+        <label for="rate">نرخ سود سالانه</label>
+        <div class="field-unit"><input id="rate" inputmode="decimal" value="23"><span>درصد</span></div>
+      </div>
+      <div>
+        <label>روش محاسبه</label>
+        <div class="method" id="method">
+          <button type="button" data-k="annuity" aria-pressed="true">اقساط مساوی (روش بانکی)<small>سود روی مانده‌ی بدهی؛ همه‌ی قسط‌ها برابر</small></button>
+          <button type="button" data-k="flat" aria-pressed="false">سود ثابت روی کل مبلغ<small>سود هر سال روی اصل کامل وام حساب می‌شود</small></button>
+        </div>
+      </div>
+    </form>
+
+    <div class="results">
+      <div class="hero">
+        <div class="stat inst"><div class="k">مبلغ هر قسط</div><div class="v" id="rInst">—</div><div class="u">تومان</div></div>
+        <div class="stat int"><div class="k">کل سودی که به بانک می‌دهی</div><div class="v" id="rInt">—</div><div class="u">تومان</div></div>
+        <div class="stat"><div class="k">جمع کل پرداختی</div><div class="v" id="rTotal">—</div><div class="u">تومان</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="bar"><i id="bP" style="background:var(--accent)"></i><i id="bI" style="background:var(--interest)"></i></div>
+        <div class="legend"><span><b style="background:var(--accent)"></b>اصل وام <span id="lP"></span></span><span><b style="background:var(--interest)"></b>سود <span id="lI"></span></span></div>
+      </div>
+
+      <div class="panel">
+        <h2>سود به تفکیک سال</h2>
+        <div class="tbl"><table>
+          <thead><tr><th>سال</th><th>تعداد قسط</th><th>سود این سال</th><th>اصل پرداخت‌شده</th><th>جمع پرداختی سال</th><th>مانده‌ی بدهی</th></tr></thead>
+          <tbody id="yBody"></tbody>
+          <tfoot id="yFoot"></tfoot>
+        </table></div>
+        <p class="note">سال اول یعنی ۱۲ ماه اول از قسط اول. اگر قسط‌ها ۶ ماهه یا ۳ ماهه باشند، هر سال قسط‌های همان ۱۲ ماه را می‌شمارد.</p>
+      </div>
+
+      <div class="panel">
+        <details>
+          <summary>جدول کامل اقساط</summary>
+          <div class="tbl" style="margin-top:10px"><table>
+            <thead><tr><th>قسط</th><th>ماه</th><th>مبلغ قسط</th><th>سهم سود</th><th>سهم اصل</th><th>مانده</th></tr></thead>
+            <tbody id="sBody"></tbody>
+          </table></div>
+        </details>
+      </div>
+
+      <p class="note">روش «اقساط مساوی» همان فرمولی است که بانک‌های ایران برای وام‌های قسطی به کار می‌برند (نرخ هر دوره = نرخ سالانه × ماه‌های دوره ÷ ۱۲). کارمزد، بیمه یا سپرده‌ی بلوکه‌شده در این محاسبه نیست؛ اگر بانک چنین هزینه‌هایی دارد، جداگانه حساب کن. ممکن است عدد بانک به‌خاطر گرد کردن چند تومان فرق کند.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const fa = n => Math.round(n).toLocaleString('fa-IR');
+const toEn = s => String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫]/g,'.');
+const num = el => parseFloat(toEn(el.value).replace(/[^\d.]/g,'')) || 0;
+const $ = id => document.getElementById(id);
+let periodM = 1, method = 'annuity';
+
+function words(n){
+  if(!n) return '';
+  const units=[[1e12,'هزار میلیارد'],[1e9,'میلیارد'],[1e6,'میلیون'],[1e3,'هزار']];
+  for(const [v,name] of units){ if(n>=v){ const q=n/v; return (Number.isInteger(q)?q:+q.toFixed(2)).toLocaleString('fa-IR')+' '+name+' تومان'; } }
+  return fa(n)+' تومان';
+}
+
+function schedule(P, n, annualRate, m, kind){
+  const r = annualRate/100 * m/12;
+  const rows=[]; let bal=P;
+  if(kind==='annuity'){
+    const inst = r===0 ? P/n : P*r/(1-Math.pow(1+r,-n));
+    for(let i=1;i<=n;i++){
+      const it = bal*r; let pr = inst-it;
+      if(i===n) pr = bal;
+      bal -= pr;
+      rows.push({i, month:i*m, inst:pr+it, it, pr, bal:Math.max(bal,0)});
+    }
+  } else {
+    const it = P*r, pr = P/n;
+    for(let i=1;i<=n;i++){ bal-=pr; rows.push({i, month:i*m, inst:pr+it, it, pr, bal:Math.max(bal,0)}); }
+  }
+  return rows;
+}
+
+function render(){
+  const P=num($('amount')), n=Math.max(1,Math.floor(num($('count')))), rate=num($('rate'));
+  $('amountWords').textContent = words(P);
+  const months=n*periodM, y=Math.floor(months/12), mo=months%12;
+  $('durationHint').textContent = 'مدت بازپرداخت: ' + [y?fa(y)+' سال':'', mo?fa(mo)+' ماه':''].filter(Boolean).join(' و ');
+  if(!P){ ['rInst','rInt','rTotal'].forEach(id=>$(id).textContent='—'); $('yBody').innerHTML=''; $('yFoot').innerHTML=''; $('sBody').innerHTML=''; return; }
+
+  const rows=schedule(P,n,rate,periodM,method);
+  const totalI=rows.reduce((s,r)=>s+r.it,0), total=P+totalI;
+  const insts=rows.map(r=>r.inst), minI=Math.min(...insts), maxI=Math.max(...insts);
+  $('rInst').textContent = Math.abs(maxI-minI)<1 ? fa(insts[0]) : fa(insts[0]);
+  $('rInt').textContent = fa(totalI);
+  $('rTotal').textContent = fa(total);
+  $('bP').style.width=(P/total*100)+'%'; $('bI').style.width=(totalI/total*100)+'%';
+  $('lP').textContent='٪'+(P/total*100).toLocaleString('fa-IR',{maximumFractionDigits:1});
+  $('lI').textContent='٪'+(totalI/total*100).toLocaleString('fa-IR',{maximumFractionDigits:1});
+
+  const years={};
+  rows.forEach(r=>{ const yr=Math.ceil(r.month/12); (years[yr] ||= {c:0,it:0,pr:0,bal:0}); const Y=years[yr]; Y.c++; Y.it+=r.it; Y.pr+=r.pr; Y.bal=r.bal; });
+  const maxY=Math.max(...Object.values(years).map(v=>v.it));
+  $('yBody').innerHTML = Object.entries(years).map(([yr,v])=>
+    `<tr><td>سال ${fa(+yr)}</td><td>${fa(v.c)}</td><td class="int">${fa(v.it)}<span class="ybar" style="width:${Math.max(4,v.it/maxY*60)}px"></span></td><td>${fa(v.pr)}</td><td>${fa(v.it+v.pr)}</td><td>${fa(v.bal)}</td></tr>`).join('');
+  $('yFoot').innerHTML = `<tr><td>جمع کل</td><td>${fa(n)}</td><td class="int">${fa(totalI)}</td><td>${fa(P)}</td><td>${fa(total)}</td><td>۰</td></tr>`;
+  $('sBody').innerHTML = rows.map(r=>`<tr><td>${fa(r.i)}</td><td>${fa(r.month)}</td><td>${fa(r.inst)}</td><td class="int">${fa(r.it)}</td><td>${fa(r.pr)}</td><td>${fa(r.bal)}</td></tr>`).join('');
+}
+
+$('amount').addEventListener('input',e=>{
+  const raw=toEn(e.target.value).replace(/[^\d]/g,'');
+  e.target.value = raw ? Number(raw).toLocaleString('en-US') : '';
+  render();
+});
+['count','rate'].forEach(id=>$(id).addEventListener('input',render));
+$('period').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+  periodM=+b.dataset.m; [...$('period').children].forEach(x=>x.setAttribute('aria-pressed',x===b)); render();});
+$('method').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+  method=b.dataset.k; [...$('method').children].forEach(x=>x.setAttribute('aria-pressed',x===b)); render();});
+$('f').addEventListener('submit',e=>e.preventDefault());
+render();
+</script>
+</body>
+</html>
