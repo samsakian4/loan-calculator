@@ -3,90 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2742">
 <title>ماشین‌حساب سود وام</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap">
 <style>
-/* Layout: form panel beside a results column; stacks on phones. Bank-ledger feel: teal ink, warm paper. */
+/* Layout: soft-UI (neumorphic) shell from Samy's apps — form card beside a navy/gold "bank card" hero and ledgers. */
 :root{
-  --bg:#f3f5f4; --surface:#ffffff; --fg:#17201e; --muted:#5d6b67; --line:#dbe2df;
-  --accent:#0f6e64; --accent-soft:#e1f0ed; --interest:#b4552a; --interest-soft:#f8e9e1;
+  --bg:#E3E8F0; --ink:#1F2B45; --ink-soft:#46536F; --ink-faint:#6A7690; --line:#CBD3E1;
+  --navy:#1B2742; --navy-2:#2C3D63;
+  --gold:#8A5E0B; --gold-bright:#D8B567; --gold-soft:#F3E6C4;
+  --primary:#35588F;
+  --radius:22px; --radius-sm:16px;
+  --sh-dark:rgba(150,165,193,.62); --sh-light:rgba(255,255,255,.95);
+  --raised:7px 7px 15px var(--sh-dark),-7px -7px 15px var(--sh-light);
+  --raised-sm:4px 4px 9px var(--sh-dark),-4px -4px 9px var(--sh-light);
+  --inset:inset 4px 4px 8px var(--sh-dark),inset -4px -4px 8px var(--sh-light);
+  --inset-sm:inset 2px 2px 5px var(--sh-dark),inset -2px -2px 5px var(--sh-light);
   --font:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#111816; --surface:#19221f; --fg:#e6eeeb; --muted:#9aaaa5; --line:#2b3733;
-  --accent:#4cc2b2; --accent-soft:#18332e; --interest:#ec9268; --interest-soft:#3a2419; color-scheme:dark}}
+  --bg:#1D2433; --ink:#E6EAF2; --ink-soft:#B4BDCE; --ink-faint:#8892A6; --line:#2E3749;
+  --navy:#121A2C; --navy-2:#24345A; --gold:#DDBB6E; --gold-bright:#E7C77F; --gold-soft:#3A3220; --primary:#8FB0E6;
+  --sh-dark:rgba(8,11,18,.72); --sh-light:rgba(46,56,78,.55); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#111816; --surface:#19221f; --fg:#e6eeeb; --muted:#9aaaa5; --line:#2b3733;
-  --accent:#4cc2b2; --accent-soft:#18332e; --interest:#ec9268; --interest-soft:#3a2419; color-scheme:dark}
+  --bg:#1D2433; --ink:#E6EAF2; --ink-soft:#B4BDCE; --ink-faint:#8892A6; --line:#2E3749;
+  --navy:#121A2C; --navy-2:#24345A; --gold:#DDBB6E; --gold-bright:#E7C77F; --gold-soft:#3A3220; --primary:#8FB0E6;
+  --sh-dark:rgba(8,11,18,.72); --sh-light:rgba(46,56,78,.55); color-scheme:dark}
+
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.7;direction:rtl;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
-.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
-header h1{margin:0;font-size:1.7rem;font-weight:800;text-wrap:balance}
-header p{margin:4px 0 0;color:var(--muted)}
-.grid{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
-@media (max-width:820px){.grid{grid-template-columns:1fr}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
-label{font-weight:600;font-size:.92rem;display:block;margin-bottom:6px}
-.hint{color:var(--muted);font-size:.8rem;margin-top:4px}
-input,select{width:100%;font:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.field-unit{position:relative}
-.field-unit span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none}
-.field-unit input{padding-left:58px}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.seg button{font:inherit;font-size:.85rem;padding:8px 4px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:700}
-.method{display:grid;gap:6px}
-.method button{text-align:right;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);cursor:pointer}
-.method button small{display:block;color:var(--muted);font-size:.78rem}
-.method button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
-.results{display:flex;flex-direction:column;gap:20px;min-width:0}
-.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-@media (max-width:560px){.hero{grid-template-columns:1fr}}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
-.stat .k{color:var(--muted);font-size:.85rem}
-.stat .v{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.4;word-break:break-word}
-.stat .u{font-size:.8rem;color:var(--muted);font-weight:500}
-.stat.int{background:var(--interest-soft);border-color:transparent}
-.stat.int .v{color:var(--interest)}
-.stat.inst{background:var(--accent-soft);border-color:transparent}
-.stat.inst .v{color:var(--accent)}
-.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
-.bar i{display:block;height:100%}
-.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:8px}
-.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px;vertical-align:middle}
-h2{margin:0;font-size:1.1rem;font-weight:700}
-.tbl{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem;min-width:520px}
-th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:var(--muted);font-weight:600;font-size:.82rem}
-td.int{color:var(--interest);font-weight:700}
-tfoot td{font-weight:800;border-bottom:none;border-top:2px solid var(--fg)}
-.ybar{display:inline-block;height:6px;border-radius:3px;background:var(--interest);vertical-align:middle;margin-right:8px;opacity:.75}
-details summary{cursor:pointer;font-weight:700;padding:4px 0}
-.note{color:var(--muted);font-size:.82rem;line-height:1.8}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;direction:rtl;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:30px 56px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+
+/* header */
+.top{display:flex;align-items:center;gap:16px}
+.crest{width:56px;height:56px;border-radius:18px;background:var(--bg);box-shadow:var(--raised-sm);display:grid;place-items:center;flex:none}
+.crest svg{width:30px;height:30px}
+.top h1{margin:0;font-size:1.6rem;font-weight:800;letter-spacing:-.2px;text-wrap:balance}
+.top p{margin:0;color:var(--ink-faint);font-size:.9rem}
+
+.grid{display:grid;grid-template-columns:360px 1fr;gap:28px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+
+.card{background:var(--bg);border-radius:var(--radius);box-shadow:var(--raised);padding:22px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.card h2{margin:0;font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:6px;height:18px;border-radius:3px;background:linear-gradient(180deg,var(--gold-bright),var(--gold))}
+
+label{font-weight:600;font-size:.88rem;display:block;margin-bottom:8px;color:var(--ink-soft)}
+.hint{color:var(--ink-faint);font-size:.8rem;margin-top:6px;min-height:1.3em}
+.field{position:relative}
+.field input{width:100%;font:inherit;font-size:1.12rem;font-weight:600;padding:13px 16px 13px 64px;border:none;border-radius:var(--radius-sm);
+  background:var(--bg);color:var(--ink);box-shadow:var(--inset);font-variant-numeric:tabular-nums}
+.field span{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-size:.82rem;pointer-events:none}
+input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-radius:var(--radius-sm);box-shadow:var(--inset);padding:5px;gap:5px}
+.seg button{font:inherit;font-size:.84rem;font-weight:600;padding:9px 2px;border:none;border-radius:12px;background:transparent;color:var(--ink-faint);cursor:pointer;transition:.2s}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:var(--raised-sm)}
+
+.method{display:grid;gap:12px}
+.method button{text-align:right;font:inherit;padding:13px 16px;border:none;border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);cursor:pointer;
+  box-shadow:var(--raised-sm);display:flex;gap:12px;align-items:flex-start;transition:.2s}
+.method button .dot{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:var(--inset-sm);margin-top:4px;display:grid;place-items:center}
+.method button[aria-pressed="true"]{box-shadow:var(--inset)}
+.method button[aria-pressed="true"] .dot::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.method b{display:block;font-weight:700;font-size:.92rem}
+.method small{display:block;color:var(--ink-faint);font-size:.78rem;line-height:1.6}
+
+/* results */
+.results{display:flex;flex-direction:column;gap:28px;min-width:0}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:26px 26px 22px;color:#EEF1F7;
+  background:radial-gradient(120% 140% at 0% 0%,var(--navy-2) 0%,var(--navy) 60%);box-shadow:var(--raised)}
+.hero::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:linear-gradient(135deg,rgba(231,199,127,.75),rgba(231,199,127,.05) 40%,rgba(231,199,127,.5));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.hero::after{content:"";position:absolute;left:-60px;bottom:-90px;width:260px;height:260px;border-radius:50%;
+  border:1px solid rgba(231,199,127,.18);box-shadow:0 0 0 30px rgba(231,199,127,.04),0 0 0 62px rgba(231,199,127,.03);pointer-events:none}
+.hero .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hero .lbl{font-size:.8rem;letter-spacing:.4px;color:rgba(238,241,247,.65)}
+.hero .badge{font-size:.75rem;font-weight:600;color:#E7C77F;border:1px solid rgba(231,199,127,.45);border-radius:999px;padding:3px 12px}
+.hero .big{font-size:clamp(2rem,5.5vw,2.9rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3;margin:6px 0 2px;word-break:break-word}
+.hero .big small{font-size:.95rem;font-weight:500;color:rgba(238,241,247,.6);margin-right:6px}
+.hero .sub{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px;padding-top:18px;border-top:1px solid rgba(231,199,127,.2);position:relative;z-index:1}
+@media (max-width:560px){.hero .sub{grid-template-columns:1fr}}
+.hero .sub .v{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;word-break:break-word}
+.hero .sub .v.gold{color:#E7C77F}
+
+.track{height:16px;border-radius:999px;box-shadow:var(--inset-sm);padding:3px;display:flex;gap:3px}
+.track i{display:block;height:100%;border-radius:999px;transition:width .4s}
+.track .p{background:linear-gradient(90deg,var(--navy-2),var(--primary))}
+.track .g{background:linear-gradient(90deg,var(--gold),var(--gold-bright))}
+.legend{display:flex;gap:22px;flex-wrap:wrap;font-size:.86rem;color:var(--ink-soft)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:7px;vertical-align:middle}
+
+.tbl{overflow-x:auto;border-radius:var(--radius-sm);box-shadow:var(--inset-sm);padding:4px 10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem;min-width:560px}
+th,td{padding:11px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--ink-faint);font-weight:600;font-size:.8rem}
+tbody tr:last-child td{border-bottom:none}
+td.gold{color:var(--gold);font-weight:700}
+tfoot td{font-weight:800;border-top:1.5px solid var(--gold);border-bottom:none}
+.ybar{display:inline-block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));vertical-align:middle;margin-right:10px}
+.yr{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:2px 10px;border-radius:999px;box-shadow:var(--raised-sm);font-weight:700;font-size:.82rem}
+
+details summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;justify-content:space-between}
+details summary::-webkit-details-marker{display:none}
+details summary .chev{width:34px;height:34px;border-radius:12px;box-shadow:var(--raised-sm);display:grid;place-items:center;transition:transform .25s;color:var(--gold)}
+details[open] summary .chev{transform:rotate(180deg)}
+details .tbl{margin-top:16px;max-height:460px;overflow:auto}
+.note{color:var(--ink-faint);font-size:.8rem;line-height:1.9;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
 <div class="wrap">
-  <header>
-    <h1>ماشین‌حساب سود وام</h1>
-    <p>مبلغ، تعداد قسط، فاصله‌ی اقساط و نرخ سود را وارد کن؛ سود هر سال و کل سود خودکار حساب می‌شود.</p>
+  <header class="top">
+    <div class="crest" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M16 3 4 9v2h24V9L16 3Z" fill="var(--gold)"/><rect x="6" y="13" width="3" height="10" rx="1" fill="var(--gold)"/><rect x="11.5" y="13" width="3" height="10" rx="1" fill="var(--gold)"/><rect x="17.5" y="13" width="3" height="10" rx="1" fill="var(--gold)"/><rect x="23" y="13" width="3" height="10" rx="1" fill="var(--gold)"/><rect x="4" y="25" width="24" height="3" rx="1.5" fill="var(--gold)"/></svg>
+    </div>
+    <div>
+      <h1>ماشین‌حساب سود وام</h1>
+      <p>قسط، سود هر سال و کل سودی که به بانک پرداخت می‌کنی</p>
+    </div>
   </header>
 
   <div class="grid">
-    <form class="panel" id="f" autocomplete="off">
+    <form class="card" id="f" autocomplete="off">
+      <h2>مشخصات وام</h2>
       <div>
         <label for="amount">مبلغ وام</label>
-        <div class="field-unit"><input id="amount" inputmode="numeric" value="500,000,000"><span>تومان</span></div>
+        <div class="field"><input id="amount" inputmode="numeric" value="500,000,000"><span>تومان</span></div>
         <div class="hint" id="amountWords"></div>
       </div>
       <div>
         <label for="count">تعداد اقساط</label>
-        <div class="field-unit"><input id="count" inputmode="numeric" value="36"><span>قسط</span></div>
+        <div class="field"><input id="count" inputmode="numeric" value="36"><span>قسط</span></div>
         <div class="hint" id="durationHint"></div>
       </div>
       <div>
@@ -100,50 +153,55 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0}
       </div>
       <div>
         <label for="rate">نرخ سود سالانه</label>
-        <div class="field-unit"><input id="rate" inputmode="decimal" value="23"><span>درصد</span></div>
+        <div class="field"><input id="rate" inputmode="decimal" value="23"><span>درصد</span></div>
       </div>
       <div>
         <label>روش محاسبه</label>
         <div class="method" id="method">
-          <button type="button" data-k="annuity" aria-pressed="true">اقساط مساوی (روش بانکی)<small>سود روی مانده‌ی بدهی؛ همه‌ی قسط‌ها برابر</small></button>
-          <button type="button" data-k="flat" aria-pressed="false">سود ثابت روی کل مبلغ<small>سود هر سال روی اصل کامل وام حساب می‌شود</small></button>
+          <button type="button" data-k="annuity" aria-pressed="true"><span class="dot"></span><span><b>اقساط مساوی (روش بانکی)</b><small>سود روی مانده‌ی بدهی؛ همه‌ی قسط‌ها برابر</small></span></button>
+          <button type="button" data-k="flat" aria-pressed="false"><span class="dot"></span><span><b>سود ثابت روی کل مبلغ</b><small>سود هر دوره روی اصل کامل وام حساب می‌شود</small></span></button>
         </div>
       </div>
     </form>
 
     <div class="results">
-      <div class="hero">
-        <div class="stat inst"><div class="k">مبلغ هر قسط</div><div class="v" id="rInst">—</div><div class="u">تومان</div></div>
-        <div class="stat int"><div class="k">کل سودی که به بانک می‌دهی</div><div class="v" id="rInt">—</div><div class="u">تومان</div></div>
-        <div class="stat"><div class="k">جمع کل پرداختی</div><div class="v" id="rTotal">—</div><div class="u">تومان</div></div>
+      <section class="hero" aria-live="polite">
+        <div class="row"><span class="lbl">مبلغ هر قسط</span><span class="badge" id="rBadge">ماهانه · ۳۶ قسط</span></div>
+        <div class="big"><span id="rInst">—</span><small>تومان</small></div>
+        <div class="sub">
+          <div><div class="lbl">کل سود پرداختی به بانک</div><div class="v gold" id="rInt">—</div></div>
+          <div><div class="lbl">جمع کل پرداختی</div><div class="v" id="rTotal">—</div></div>
+          <div><div class="lbl">مدت بازپرداخت</div><div class="v" id="rDur">—</div></div>
+        </div>
+      </section>
+
+      <div class="card">
+        <h2>سهم اصل و سود</h2>
+        <div class="track"><i class="p" id="bP"></i><i class="g" id="bI"></i></div>
+        <div class="legend"><span><b style="background:var(--primary)"></b>اصل وام <strong id="lP"></strong></span><span><b style="background:var(--gold)"></b>سود <strong id="lI"></strong></span></div>
       </div>
 
-      <div class="panel">
-        <div class="bar"><i id="bP" style="background:var(--accent)"></i><i id="bI" style="background:var(--interest)"></i></div>
-        <div class="legend"><span><b style="background:var(--accent)"></b>اصل وام <span id="lP"></span></span><span><b style="background:var(--interest)"></b>سود <span id="lI"></span></span></div>
-      </div>
-
-      <div class="panel">
+      <div class="card">
         <h2>سود به تفکیک سال</h2>
         <div class="tbl"><table>
-          <thead><tr><th>سال</th><th>تعداد قسط</th><th>سود این سال</th><th>اصل پرداخت‌شده</th><th>جمع پرداختی سال</th><th>مانده‌ی بدهی</th></tr></thead>
+          <thead><tr><th>سال</th><th>قسط</th><th>سود این سال</th><th>اصل پرداخت‌شده</th><th>جمع پرداختی سال</th><th>مانده‌ی بدهی</th></tr></thead>
           <tbody id="yBody"></tbody>
           <tfoot id="yFoot"></tfoot>
         </table></div>
-        <p class="note">سال اول یعنی ۱۲ ماه اول از قسط اول. اگر قسط‌ها ۶ ماهه یا ۳ ماهه باشند، هر سال قسط‌های همان ۱۲ ماه را می‌شمارد.</p>
+        <p class="note">سال اول یعنی ۱۲ ماه اول از قسط اول. در اقساط ۲، ۳ یا ۶ ماهه، هر سال قسط‌های همان ۱۲ ماه را می‌شمارد.</p>
       </div>
 
-      <div class="panel">
+      <div class="card">
         <details>
-          <summary>جدول کامل اقساط</summary>
-          <div class="tbl" style="margin-top:10px"><table>
+          <summary><h2>جدول کامل اقساط</h2><span class="chev"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="tbl"><table>
             <thead><tr><th>قسط</th><th>ماه</th><th>مبلغ قسط</th><th>سهم سود</th><th>سهم اصل</th><th>مانده</th></tr></thead>
             <tbody id="sBody"></tbody>
           </table></div>
         </details>
       </div>
 
-      <p class="note">روش «اقساط مساوی» همان فرمولی است که بانک‌های ایران برای وام‌های قسطی به کار می‌برند (نرخ هر دوره = نرخ سالانه × ماه‌های دوره ÷ ۱۲). کارمزد، بیمه یا سپرده‌ی بلوکه‌شده در این محاسبه نیست؛ اگر بانک چنین هزینه‌هایی دارد، جداگانه حساب کن. ممکن است عدد بانک به‌خاطر گرد کردن چند تومان فرق کند.</p>
+      <p class="note">روش «اقساط مساوی» همان فرمول وام‌های قسطی بانک‌های ایران است (نرخ هر دوره = نرخ سالانه × ماه‌های دوره ÷ ۱۲). کارمزد، بیمه یا سپرده‌ی بلوکه‌شده در این محاسبه نیست. عدد بانک ممکن است به‌خاطر گرد کردن چند تومان فرق کند.</p>
     </div>
   </div>
 </div>
@@ -153,6 +211,7 @@ const fa = n => Math.round(n).toLocaleString('fa-IR');
 const toEn = s => String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫]/g,'.');
 const num = el => parseFloat(toEn(el.value).replace(/[^\d.]/g,'')) || 0;
 const $ = id => document.getElementById(id);
+const periodName = {1:'ماهانه',2:'۲ ماهه',3:'۳ ماهه',6:'۶ ماهه'};
 let periodM = 1, method = 'annuity';
 
 function words(n){
@@ -184,26 +243,28 @@ function render(){
   const P=num($('amount')), n=Math.max(1,Math.floor(num($('count')))), rate=num($('rate'));
   $('amountWords').textContent = words(P);
   const months=n*periodM, y=Math.floor(months/12), mo=months%12;
-  $('durationHint').textContent = 'مدت بازپرداخت: ' + [y?fa(y)+' سال':'', mo?fa(mo)+' ماه':''].filter(Boolean).join(' و ');
+  const dur=[y?fa(y)+' سال':'', mo?fa(mo)+' ماه':''].filter(Boolean).join(' و ');
+  $('durationHint').textContent = 'مدت بازپرداخت: ' + dur;
+  $('rDur').textContent = dur;
+  $('rBadge').textContent = periodName[periodM] + ' · ' + fa(n) + ' قسط';
   if(!P){ ['rInst','rInt','rTotal'].forEach(id=>$(id).textContent='—'); $('yBody').innerHTML=''; $('yFoot').innerHTML=''; $('sBody').innerHTML=''; return; }
 
   const rows=schedule(P,n,rate,periodM,method);
   const totalI=rows.reduce((s,r)=>s+r.it,0), total=P+totalI;
-  const insts=rows.map(r=>r.inst), minI=Math.min(...insts), maxI=Math.max(...insts);
-  $('rInst').textContent = Math.abs(maxI-minI)<1 ? fa(insts[0]) : fa(insts[0]);
-  $('rInt').textContent = fa(totalI);
-  $('rTotal').textContent = fa(total);
+  $('rInst').textContent = fa(rows[0].inst);
+  $('rInt').textContent = fa(totalI) + ' تومان';
+  $('rTotal').textContent = fa(total) + ' تومان';
   $('bP').style.width=(P/total*100)+'%'; $('bI').style.width=(totalI/total*100)+'%';
   $('lP').textContent='٪'+(P/total*100).toLocaleString('fa-IR',{maximumFractionDigits:1});
   $('lI').textContent='٪'+(totalI/total*100).toLocaleString('fa-IR',{maximumFractionDigits:1});
 
   const years={};
   rows.forEach(r=>{ const yr=Math.ceil(r.month/12); (years[yr] ||= {c:0,it:0,pr:0,bal:0}); const Y=years[yr]; Y.c++; Y.it+=r.it; Y.pr+=r.pr; Y.bal=r.bal; });
-  const maxY=Math.max(...Object.values(years).map(v=>v.it));
+  const maxY=Math.max(...Object.values(years).map(v=>v.it)) || 1;
   $('yBody').innerHTML = Object.entries(years).map(([yr,v])=>
-    `<tr><td>سال ${fa(+yr)}</td><td>${fa(v.c)}</td><td class="int">${fa(v.it)}<span class="ybar" style="width:${Math.max(4,v.it/maxY*60)}px"></span></td><td>${fa(v.pr)}</td><td>${fa(v.it+v.pr)}</td><td>${fa(v.bal)}</td></tr>`).join('');
-  $('yFoot').innerHTML = `<tr><td>جمع کل</td><td>${fa(n)}</td><td class="int">${fa(totalI)}</td><td>${fa(P)}</td><td>${fa(total)}</td><td>۰</td></tr>`;
-  $('sBody').innerHTML = rows.map(r=>`<tr><td>${fa(r.i)}</td><td>${fa(r.month)}</td><td>${fa(r.inst)}</td><td class="int">${fa(r.it)}</td><td>${fa(r.pr)}</td><td>${fa(r.bal)}</td></tr>`).join('');
+    `<tr><td><span class="yr">سال ${fa(+yr)}</span></td><td>${fa(v.c)}</td><td class="gold">${fa(v.it)}<span class="ybar" style="width:${Math.max(4,v.it/maxY*60)}px"></span></td><td>${fa(v.pr)}</td><td>${fa(v.it+v.pr)}</td><td>${fa(v.bal)}</td></tr>`).join('');
+  $('yFoot').innerHTML = `<tr><td>جمع کل</td><td>${fa(n)}</td><td class="gold">${fa(totalI)}</td><td>${fa(P)}</td><td>${fa(total)}</td><td>۰</td></tr>`;
+  $('sBody').innerHTML = rows.map(r=>`<tr><td>${fa(r.i)}</td><td>${fa(r.month)}</td><td>${fa(r.inst)}</td><td class="gold">${fa(r.it)}</td><td>${fa(r.pr)}</td><td>${fa(r.bal)}</td></tr>`).join('');
 }
 
 $('amount').addEventListener('input',e=>{
