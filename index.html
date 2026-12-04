@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B2742">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سود وام">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ماشین‌حساب سود وام</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap">
@@ -279,6 +286,7 @@ $('method').addEventListener('click',e=>{const b=e.target.closest('button'); if(
   method=b.dataset.k; [...$('method').children].forEach(x=>x.setAttribute('aria-pressed',x===b)); render();});
 $('f').addEventListener('submit',e=>e.preventDefault());
 render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
 </body>
 </html>
